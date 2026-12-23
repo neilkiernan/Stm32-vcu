@@ -19,7 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#define VER 2.41A_JLR
+#define VER 2.41A_JLR_PCH
 
 /* Entries must be ordered as follows:
    1. Saveable parameters (id != 0)
