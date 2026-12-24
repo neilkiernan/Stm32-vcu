@@ -726,6 +726,7 @@ static void Ms10Task(void) {
                                 // pressed , 2)ign on , 3)start signal rx, 4) HV
                                 // IL input is grounded if selected.
         rlyDly = 25;            // Recharge sequence timer
+        prechargeMinTime = 100; // NK: 1 s minimum on every precharge, not just the first after boot
         vehicleStartTime = rtc_get_counter_val();
         initbyStart = true;
       }
@@ -733,12 +734,14 @@ static void Ms10Task(void) {
     if (chargeMode) {
       opmode = MOD_PRECHARGE; // proceed to precharge if charge requested.
       rlyDly = 25;            // Recharge sequence timer
+      prechargeMinTime = 100; // NK: 1 s minimum on every precharge
       vehicleStartTime = rtc_get_counter_val();
       initbyCharge = true;
     }
     if (preheater.GetRunPreHeat()) {
       opmode = MOD_PRECHARGE; // proceed to precharge if charge requested.
       rlyDly = 25;            // Recharge sequence timer
+      prechargeMinTime = 100; // NK: 1 s minimum on every precharge
       vehicleStartTime = rtc_get_counter_val();
       preheater.SetInitByPreHeat(true);
     }
@@ -1390,7 +1393,7 @@ int main(void) {
     CanMapDev = &c2;
   }
   CanMap cm(CanMapDev);
-  CanSdo sdo(&c2, &cm);      // NK test move SDO server to CAN2. Was: CanSdo sdo(&c, &cm);
+  CanSdo sdo(&c, &cm);       // NK: SDO back on CAN1 (stock), matching the car's setup
   sdo.SetNodeId(3); // id 3 for vcu?
   // Set up CAN 1 callback and messages to listen for
   //  c.AddReceiveCallback(&canCb);

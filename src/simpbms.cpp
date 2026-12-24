@@ -130,4 +130,14 @@ void SimpBMS::Task100Ms() {
       Param::SetFloat(Param::udcsw, 1000);
     }
   }
+  // NK: ISA shunt whose second voltage input can't see the pack (shunt outside
+  // the battery box). Let udcsw follow the SimpBMS pack voltage (0x356), so the
+  // main contactor closes within 20 V of the pack at any state of charge.
+  // The ISA still provides udc, idc and kWh. If SimpBMS data is stale, or the
+  // reading is implausible, udcsw keeps its last value (the saved value after a
+  // reboot).
+  else if (Param::GetInt(Param::ShuntType) == 1 && BMSDataValid() &&
+           batteryVoltage > 100) {
+    Param::SetFloat(Param::udcsw, batteryVoltage - 20);
+  }
 }
