@@ -524,11 +524,22 @@ static void Ms100Task(void) {
 
   // Reading HVrequest inpput
   if (IOMatrix::GetPinIn(IOMatrix::HVREQ) != &DigIo::dummypin) {
-    ExtHVreq = IOMatrix::GetPinIn(IOMatrix::HVREQ)
-                   ->Get(); // Read IO pin to determine if there is an external
-                            // HV request
-    if (ExtHVreq)
-      Param::SetInt(Param::chgtyp, DCEXT);
+    if (Param::GetInt(Param::chargemodes) == ChargeModes::EXT_DIGI) {
+      // NK: with the external digital charger (EXT_DIGI, e.g. Tesla M3 PCS
+      // controller) the HVREQ pin is the charger's HV request, and
+      // extCharger::ControlCharge() already reads it on the AC charge path.
+      // Also treating it as an external DC request put the VCU in DC charge
+      // mode, which stopped reading the charge port (unplug, AC loss), held
+      // OBCEnable on and skipped the AC charge-end checks, so HV stayed up
+      // until the charger dropped the pin.
+      ExtHVreq = false;
+    } else {
+      ExtHVreq = IOMatrix::GetPinIn(IOMatrix::HVREQ)
+                     ->Get(); // Read IO pin to determine if there is an
+                              // external HV request
+      if (ExtHVreq)
+        Param::SetInt(Param::chgtyp, DCEXT);
+    }
   }
 
   DigiPot::SetPot1Step(); // just for dev
